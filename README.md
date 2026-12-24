@@ -1,10 +1,6 @@
-# Project Algoritmos
+# Projeto Algoritmos
 
-Este projeto é um experimento sobre o ensino de computação na era da inteligência artificial. A proposta é explorar algoritmos, estruturas de dados, programação e pensamento computacional por meio da resolução de problemas e da implementação de código à mão, partindo dos fundamentos de cada problema.
-
-Com a possibilidade de delegar parte da escrita de código à inteligência artificial, torna-se particularmente interessante investigar o que devemos aprender sobre computação, como desenvolver o raciocínio algorítmico e quais habilidades são necessárias para compreender, verificar e avaliar uma solução computacional.
-
-O repositório reunirá notebooks, implementações, experimentos e discussões sobre esses temas. O projeto não possui, neste momento, uma ementa fechada. Sua organização e metodologia serão desenvolvidas progressivamente à medida que novas atividades forem incorporadas.
+O Projeto Algoritmos é um experimento dedicado ao estudo da ciência da computação e à investigação de como ensiná-la na era da inteligência artificial, seguindo uma proposta semelhante à dos projetos Think Math e Think Physics. Em cada episódio, discutiremos problemas, conceitos e ideias computacionais a partir de códigos, notebooks, exemplos e experimentos previamente preparados, explorando o raciocínio que fundamenta as implementações, suas propriedades matemáticas, suas limitações e possíveis alternativas. A proposta abrange algoritmos, estruturas de dados, linguagens de programação, teoria da computação, arquitetura de computadores, sistemas, computação científica, otimização, inteligência artificial, aprendizado de máquina, redes neurais e outros temas relacionados. O objetivo é compreender os mecanismos computacionais em profundidade, sem fazer da escrita manual de código o centro da atividade pedagógica, considerando as possibilidades de geração de código por inteligência artificial e a importância de saber interpretar, avaliar, verificar e modificar as soluções produzidas. O repositório reunirá os materiais dos episódios e uma [bibliografia](bibliografia/) de obras clássicas e referências científicas, sendo desenvolvido progressivamente sem uma ementa ou metodologia fechada.
 
 ## Sobre o autor
 
