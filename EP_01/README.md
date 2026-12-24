@@ -5,7 +5,7 @@ computacional, representação de problemas, correção de algoritmos e avaliaç
 experimental. Os códigos servem de ponto de partida para discutir as ideias que
 sustentam cada solução, comparar alternativas e reconhecer os limites dos
 experimentos. A seleção final dos temas e a dinâmica da apresentação permanecem
-em aberto. Os quatro notebooks e o módulo Python foram preservados integralmente,
+em aberto. Os três notebooks e o módulo Python foram preservados integralmente,
 incluindo os resultados já armazenados, que não constituem uma nova execução
 validada. O nome Think SciComp permanece como possibilidade editorial.
 
@@ -17,7 +17,6 @@ validada. O nome Think SciComp permanece como possibilidade editorial.
 | [anagramas_funcoes.ipynb](anagramas_funcoes.ipynb) | Anagramas: frequência de caracteres, dicionários e equivalência entre representações. |
 | [apply_vs_select_methods.ipynb](apply_vs_select_methods.ipynb) | Classificação de dados com Pandas e NumPy: operações elemento a elemento, vetorização e medição de desempenho. |
 | [Submatrizes.py](Submatrizes.py) | Enumeração de submatrizes contíguas: índices, janelas, contagem e materialização dos resultados. |
-| [coin_paradox.ipynb](coin_paradox.ipynb) | Simulação geométrica: rolamento de uma moeda, referenciais e consistência entre modelo e animação. |
 | [requirements.txt](requirements.txt) | Dependências para explorar o conjunto dos materiais em Jupyter; a lista recebida continha somente NumPy. |
 | [README_origem.md](README_origem.md) | README original do conjunto, preservado com outro nome. |
 | [README_submatrizes.md](README_submatrizes.md) | Descrição original do protótipo de submatrizes. |
@@ -30,9 +29,7 @@ substituição: números distintos, intervalo conhecido e exatamente uma ausênc
 Os anagramas permitem desenvolver a ideia de representação por frequências. As
 submatrizes introduzem a relação entre uma contagem combinatória e os laços que
 materializam cada resultado. A comparação entre `apply` e `np.select` permite
-examinar a diferença entre custo assintótico e tempo medido. O paradoxo das moedas
-aproxima computação e física, mostrando a necessidade de verificar o modelo antes
-de interpretar a imagem. Essa sequência é uma sugestão de conversa, sem fixar um
+examinar a diferença entre custo assintótico e tempo medido. Essa sequência é uma sugestão de conversa, sem fixar um
 roteiro ou exigir que todos os temas sejam tratados no mesmo vídeo.
 
 ## Análise técnica preliminar
@@ -73,16 +70,6 @@ valida essas condições e aloca o resultado como ponto flutuante mesmo quando a
 entrada é inteira. Para N blocos, a materialização demanda N·a·b elementos;
 comparar cópias com visualizações dos dados é uma possibilidade de discussão.
 
-Na simulação das moedas, o código define `phi = (R + 2*r)*theta/r`. Para o
-rolamento externo sem deslizamento, com orientação medida no referencial fixo,
-a condição de velocidade nula no contato exige
-`(R+r)*theta_dot - r*phi_dot = 0`, portanto
-`phi = (R+r)*theta/r`, com a constante inicial absorvida na posição do marcador.
-Para raios iguais, são duas rotações por órbita; o código atual indica três.
-A chamada `marker.set_data` também recebe escalares, que devem ser substituídos
-por sequências para compatibilidade com versões atuais do Matplotlib. Esses
-pontos precisam ser corrigidos antes de usar a animação como demonstração física.
-
 ## Exploração local
 
 Na pasta `EP_01`, instale as dependências em um ambiente virtual e abra o Jupyter:
@@ -97,7 +84,7 @@ python -m jupyter lab
 
 O exemplo de submatrizes pode ser executado com `python Submatrizes.py`. Os
 notebooks permanecem preliminares, com as limitações descritas acima. A revisão
-inicial verificou o JSON e a sintaxe Python dos quatro notebooks e executou testes
+inicial verificou o JSON e a sintaxe Python dos três notebooks e executou testes
 pontuais das funções de anagramas, inteiro ausente, classificação e submatrizes.
 Não foram reexecutados integralmente os benchmarks nem as animações. As
 dependências não estão fixadas por versão; esta pasta ainda não representa um
