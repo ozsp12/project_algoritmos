@@ -1,0 +1,35 @@
+{
+  "python": "3.12.16",
+  "sistema": "Linux",
+  "arquitetura": "x86_64",
+  "versoes": {
+    "numpy": "2.3.5",
+    "pandas": "2.2.3",
+    "matplotlib": "3.10.8"
+  },
+  "semente": 42,
+  "repeticoes": 7,
+  "chamadas_por_repeticao": 3,
+  "buscas_n": [
+    10,
+    100,
+    1000,
+    3000
+  ],
+  "classificacao_n": [
+    10,
+    100,
+    1000,
+    10000,
+    100000
+  ],
+  "ausente_no_benchmark": "n; pior caso da busca por candidatos",
+  "medicao": "timeit; aquecimento; ordem alternada; geração e validação fora do tempo",
+  "unidade_csv": "segundos por chamada; média de 3 chamadas em cada repetição",
+  "sha256_modulo": "4a285aba374d852d844e691f1025d96133596ddba75a47e7521b60190b72cb29",
+  "sha256_artefatos": {
+    "resultados.md": "c1a905c9da5ea24ca7f1043299fd63e5c92395d7cf768837e54e92c9be589839",
+    "tempos.csv": "fad3dd90a98d0b0a56a437210933d281cccd1f04aacc1745266b5371cedeedd5",
+    "desempenho.png": "b357d19cf85db0ec8419fda78f89bfa1a8b264afe5e289137c62919fda4af755"
+  }
+}
