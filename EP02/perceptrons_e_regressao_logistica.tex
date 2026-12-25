@@ -1,0 +1,645 @@
+% Compile com latexmk -xelatex perceptrons_e_regressao_logistica.tex.
+% Uma instalação padrão do LuaLaTeX também aceita este fonte.
+% Mantenha o diretório figures/ ao lado do arquivo durante a compilação.
+\NeedsTeXFormat{LaTeX2e}[2022-06-01]
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=23mm,headheight=15pt,headsep=6mm,footskip=10mm]{geometry}
+\usepackage{fontspec}
+\usepackage[brazil]{babel}
+\setmainfont{Latin Modern Roman}
+\setsansfont{Latin Modern Sans}
+\usepackage{amsmath}
+\usepackage{unicode-math}
+\setmathfont{Latin Modern Math}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs,tabularx}
+\usepackage{array}
+\usepackage{caption}
+\usepackage{fancyhdr}
+\usepackage{placeins}
+\usepackage{xcolor}
+\usepackage{xurl}
+\usepackage{hyperref}
+\usepackage[nameinlink,noabbrev]{cleveref}
+\crefname{section}{seção}{seções}\Crefname{section}{Seção}{Seções}\crefname{equation}{equação}{equações}\Crefname{equation}{Equação}{Equações}\crefname{figure}{figura}{figuras}\Crefname{figure}{Figura}{Figuras}\crefname{table}{tabela}{tabelas}\Crefname{table}{Tabela}{Tabelas}
+
+\definecolor{ink}{HTML}{17253A}
+\definecolor{muted}{HTML}{4E6072}
+\definecolor{linkblue}{HTML}{205A85}
+\hypersetup{
+  colorlinks=true,linkcolor=linkblue,citecolor=linkblue,urlcolor=linkblue,
+  pdftitle={Perceptrons, regressão logística e modelagem preditiva},
+  pdfauthor={Osvaldo L. Santos-Pereira},
+  pdfsubject={Separabilidade linear, exercício 4.14 de Bishop e modelagem preditiva}
+}
+\urlstyle{same}
+\graphicspath{{figures/}}
+\captionsetup{font=small,labelfont={bf,sf},justification=justified,
+  singlelinecheck=false,skip=7pt}
+\setlength{\parindent}{1em}
+\setlength{\parskip}{2pt plus 1pt}
+\setlength{\textfloatsep}{14pt plus 3pt minus 3pt}
+\setlength{\intextsep}{12pt plus 3pt minus 3pt}
+\setlength{\abovecaptionskip}{6pt}
+\renewcommand{\arraystretch}{1.18}
+\setcounter{topnumber}{3}
+\setcounter{totalnumber}{4}
+\renewcommand{\topfraction}{.87}
+\renewcommand{\bottomfraction}{.72}
+\renewcommand{\textfraction}{.12}
+\renewcommand{\floatpagefraction}{.69}
+\widowpenalty=10000
+\clubpenalty=10000
+\allowdisplaybreaks[1]
+\emergencystretch=1em
+
+\pagestyle{fancy}
+\fancyhf{}
+% LaTeX 2022-06 e posteriores disponibilizam a primeira marca de seção de cada página.
+% Uma página sem nova marca herda a marca do topo da página.
+\fancyhead[L]{\small\sffamily\color{muted}\nouppercase{\ifdefined\FirstMark\FirstMark{2e-left}\else\leftmark\fi}}
+\fancyfoot[C]{\small\sffamily\color{muted}\thepage}
+\renewcommand{\headrulewidth}{.35pt}
+\renewcommand{\sectionmark}[1]{\markboth{#1}{}}
+\fancypagestyle{plain}{%
+  \fancyhf{}\fancyfoot[C]{\small\sffamily\color{muted}\thepage}%
+  \renewcommand{\headrulewidth}{0pt}%
+}
+
+\makeatletter
+\renewcommand{\section}{\@startsection{section}{1}{\z@}%
+  {-2.7ex \@plus -.8ex \@minus -.2ex}{1.05ex \@plus .2ex}%
+  {\normalfont\sffamily\Large\bfseries\color{ink}}}
+\renewcommand{\subsection}{\@startsection{subsection}{2}{\z@}%
+  {-2.3ex \@plus -.6ex \@minus -.2ex}{.8ex \@plus .2ex}%
+  {\normalfont\sffamily\large\bfseries\color{ink}}}
+\makeatother
+
+\newcommand{\be}{\begin{equation}}
+\newcommand{\ee}{\end{equation}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert_2}
+\newcommand{\ind}{\symbf{1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\begin{document}
+\thispagestyle{plain}
+
+\begin{center}
+  {\sffamily\bfseries\color{ink}\fontsize{27}{31}\selectfont
+  Perceptrons, regressão logística\\
+  e modelagem preditiva\par}
+  \vspace{8pt}
+  {\large\color{muted} Fundamentos históricos e geometria do exercício 4.14 de Bishop\par}
+  \vspace{13pt}
+  {\large Osvaldo L. Santos-Pereira, PhD\par}
+  \vspace{3pt}
+  {\small 6 de dezembro de 2026\par}
+\end{center}
+
+\begin{abstract}
+A classificação linear suscita questões distintas sobre representação, aprendizado e estimação estatística. A regra de correção do perceptron comete um número finito de erros em dados estritamente separáveis linearmente. Sob a mesma hipótese de separabilidade, a verossimilhança logística não regularizada aproxima-se de seu supremo de \(1\) somente quando a norma dos parâmetros diverge, de modo que não existe um maximizador finito. Desenvolvemos ambos os resultados e demonstramos o exercício 4.14 do livro \emph{Pattern Recognition and Machine Learning}, de Christopher M. Bishop. Registros sintéticos de clientes permitem localizar o vetor de pesos, a fronteira de decisão e a distância com sinal no espaço de atributos. O exemplo do ou exclusivo (XOR) mostra como uma interação entre atributos pode restabelecer a separabilidade linear em uma representação ampliada, mesmo quando as associações marginais desaparecem. Exemplos históricos da ciência atuarial, astronomia, crédito, meteorologia, medicina e tradução situam esses resultados no contexto mais amplo da previsão a partir de observações. As seções finais examinam dados tabulares desbalanceados, decisões sobre intervenções comerciais e as evidências relativas a modelos de linguagem de propósito geral e preditores especializados em determinados fluxos de trabalho.
+\end{abstract}
+
+\section{Introdução}
+
+Esta nota acompanha uma conversa gravada entre o autor e um assistente de voz de inteligência artificial (IA), publicada no YouTube \cite{video}. Ela desenvolve e corrige o material falado, com base em duas notas do Substack sobre a história dos perceptrons e os exercícios de Bishop relativos à classificação linear \cite{note-perceptrons,note-bishop}. Um modelo pode atribuir a classe correta a todos os casos de treinamento, embora seu problema de ajuste não possua um ótimo finito. O exercício 4.14 torna essa situação transparente mediante um escore linear e um único parâmetro de escala \cite[pp.~204--207 e 222]{bishop}. O mesmo contexto permite perguntar como a representação possibilita a separação, o que significa convergência para cada regra de treinamento e o que se pode inferir de uma classificação bem-sucedida em uma amostra finita.
+
+Essas questões também surgem em vendas, crédito e outros problemas aplicados de previsão. Um desfecho pode depender da combinação de duas variáveis, mesmo que cada uma forneça pouca informação marginal. Um escore pode ordenar bem os clientes e ainda exigir calibração antes de ser usado como probabilidade. Uma intervenção pode alterar o desfecho que o escore foi treinado para prever. Cada conclusão depende da definição do desfecho, das informações disponíveis no momento da previsão e da população em que o modelo é avaliado.
+
+\subsection*{Correções à gravação}
+
+Em 6:34, o assistente descreveu a comparação de radiografias torácicas como concordância com uma referência. O desfecho do estudo foi a aceitabilidade avaliada pelos leitores, conforme discutido na \cref{sec:medical}. Em 20:04, o assistente chamou o exemplo de crédito de Durand de armadilha do ou exclusivo (XOR). Os resultados de Durand ilustram confusão por agregação, conforme discutido na \cref{sec:history}. No XOR, a direção da associação se inverte entre os grupos.
+
+A primeira paráfrase do exercício 4.14, por volta de 22:07, foi imprecisa. A leitura em 24:55 fornece o enunciado correto. Em 37:02, a equação da fronteira \(\symbf{w}^{\mathsf T}\phi(\symbf{x})=0\) foi discutida como possível condição de otimalidade. A \cref{sec:logistic} explica que a equação define a fronteira para cada escala positiva de um vetor separador.
+
+Em 41:47, o valor transcrito como aproximadamente 47 unidades de atributo deveria ser \(0.47\) unidade. Em 43:35, o deslocamento \(\phi(\symbf{x})-Q\) foi descrito como uma estimativa. Conforme explicado na \cref{sec:distance}, \(Q\) é o pé da perpendicular e a probabilidade estimada da classe \(1\) é \(\sigma(s)\).
+
+\section{Previsão estatística antes do aprendizado de máquina}
+\label{sec:history}
+
+Diversas tradições desenvolveram métodos para prever desfechos ou estimar grandezas a partir de observações. A distinção relevante diz respeito ao que é fornecido por uma teoria científica, ao que é estimado a partir dos dados e à maneira como essas duas fontes de estrutura participam da previsão. A \cref{tab:history} apresenta exemplos anteriores à terminologia contemporânea do aprendizado de máquina.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Exemplos históricos de previsão e classificação a partir de observações.}
+\label{tab:history}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.21\linewidth}YY@{}}
+\toprule
+\textbf{Aplicação} & \textbf{Estrutura do modelo} & \textbf{Informações fornecidas pelas observações} \\
+\midrule
+Rendas vitalícias (1693) & Pagamentos futuros descontados, condicionados à sobrevivência até cada data de pagamento. & A tábua de mortalidade de Breslau, de Halley, forneceu informações de sobrevivência por idade \cite{halley}. \\
+Órbitas cometárias (1805) & Modelo orbital e critério de mínimos quadrados para ajustar as observações. & As medidas restringiram a órbita e os ajustes de seus parâmetros no tratamento de Legendre \cite{legendre}. \\
+Espécies de íris (1936) & Discriminante linear que pondera medidas dos espécimes. & Medidas de espécimes rotulados determinaram os coeficientes do discriminante de Fisher \cite{fisher}. \\
+Crédito parcelado ao consumidor (1941) & Fórmulas estatísticas para discriminar empréstimos com diferentes desfechos. & Empréstimos previamente concedidos e seus desfechos forneceram as evidências do estudo de Durand \cite{durand}. \\
+Meteorologia (1950--1972) & Equações atmosféricas numéricas, posteriormente complementadas por relações ajustadas na estatística de saída de modelos. & As observações forneceram condições atmosféricas iniciais e, na etapa estatística, evidências que vinculam previsões numéricas a desfechos locais \cite{charney,glahn}. \\
+Diagnóstico clínico (1959--1972) & Lógica e probabilidade para o raciocínio diagnóstico, seguidas de diagnóstico assistido por computador avaliado na prática. & De Dombal e colaboradores compararam prospectivamente o desempenho diagnóstico em 304 pacientes com dor abdominal aguda \cite{ledley,dombal}. \\
+Tradução automática (1990) & Modelo probabilístico de tradução entre francês e inglês. & Textos parlamentares canadenses paralelos forneceram exemplos para estimar o modelo \cite{brown-translation}. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+O exemplo de Halley combina uma distribuição empírica de sobrevivência com a matemática do desconto. No trabalho orbital de Legendre, as equações de movimento restringem as trajetórias possíveis e as observações determinam qual trajetória se ajusta. O discriminante de Fisher para íris estima uma regra de decisão a partir de medidas rotuladas. Durand também utilizou desfechos observados para investigar a previsão estatística no crédito. As equações atmosféricas utilizadas por Charney, Fj{\o}rtoft e von Neumann, e a estatística de saída de modelos de Glahn e Lowry ilustram uma abordagem híbrida. Um modelo meteorológico numérico produz preditores, e relações estatísticas conectam esses preditores a eventos como a precipitação em uma determinada estação.
+
+Durand chamou a atenção para o fato de que os registros de pagamento provêm de empréstimos já aprovados pelos credores. Um escore ajustado nessa amostra aprende sobre os empréstimos nela representados. Aplicá-lo a candidatos que anteriormente seriam rejeitados levanta uma questão adicional sobre a população à qual se aplica a relação ajustada. Durand também informou que uma comparação agregada entre preços de automóveis usados ocultava a relação entre o prazo contratual e a retomada do bem. Dentro de grupos de preços mais comparáveis, contratos mais curtos tendiam a apresentar menores taxas de retomada. Contratos curtos eram mais frequentes entre automóveis mais baratos, que apresentavam taxas de retomada maiores nos dados \cite[cap.~4, pp.~89--90]{durand}. Trata-se de um exemplo de agregação que oculta uma associação condicional. No mecanismo XOR da \cref{sec:xor}, a própria direção da associação se inverte entre os grupos.
+
+\section{O perceptron}
+\label{sec:perceptron}
+
+McCulloch e Pitts utilizaram regras lógicas para modelar a operação de redes de neurônios idealizados \cite{mcculloch}. O perceptron de Rosenblatt era um modelo adaptativo e probabilístico com unidades sensoriais, de associação e de resposta \cite{rosenblatt}. O classificador de limiar único utilizado a seguir isola o escore e a regra de correção estudados nas análises de convergência. O sistema histórico fornece o contexto para o problema matemático de encontrar um discriminante a partir de exemplos.
+
+\subsection{Observações, atributos e rótulos de classe}
+
+Seja \(\mathcal X\) o espaço das observações brutas e seja \(\phi\colon\mathcal X\to\R^p\) um mapa fixo de atributos. Para uma observação \(\symbf{x}\), o vetor \(\symbf{z}=\phi(\symbf{x})\) possui \(p\) coordenadas. Cada coordenada é uma função da observação. As coordenadas podem ser medidas, transformações de medidas, variáveis indicadoras ou interações. Bishop denomina as funções coordenadas funções de base nesse contexto \cite[\S4.3.1]{bishop}. O espaço de atributos é o espaço ambiente \(\R^p\), e \(\phi(\symbf{x})\) é um ponto nele. A imagem \(\phi(\mathcal X)\) não precisa ser um subespaço linear. Por exemplo, o atributo \(v\) relativo aos clientes na \cref{sec:feature-example} assume somente os valores \(0\) e \(1\).
+
+Denotemos por \(\symbf{x}_i\) os dados brutos do caso \(i\) e por \(t_i\in\{0,1\}\) sua classe registrada. Para \(n\) casos, a amostra bruta de treinamento e a matriz de atributos correspondente são
+\be
+\mathcal D=\bigl((\symbf{x}_i,t_i)\bigr)_{i=1}^{n},
+\qquad
+\Phi=\begin{pmatrix}
+\phi(\symbf{x}_1)^{\mathsf T}\\[-2pt]
+\vdots\\[-2pt]
+\phi(\symbf{x}_n)^{\mathsf T}
+\end{pmatrix}.
+\label{eq:sample}
+\ee
+As linhas de \(\Phi\) contêm os preditores. O vetor-alvo \(\symbf{t}=(t_1,\ldots,t_n)^{\mathsf T}\) fornece os desfechos utilizados no ajuste. Tanto o mapa \(\phi\) quanto o instante de disponibilidade de suas entradas importam. No momento da previsão, um novo caso fornece \(\symbf{x}\), e o desfecho \(t\) será observado ou registrado separadamente.
+
+Seja \(\symbf{w}\in\R^p\) o vetor de coeficientes. O escore \(s_{\symbf{w}}\) atribui um peso a cada atributo e soma as contribuições,
+\be
+s_{\symbf{w}}(\symbf{x})=
+\symbf{w}^{\mathsf T}\phi(\symbf{x})=\sum_{j=1}^{p}w_j\phi_j(\symbf{x}).
+\label{eq:score}
+\ee
+Atribuímos a classe 1 ao lado positivo e a classe 0 ao lado negativo. É necessária uma convenção para empates. Um intercepto é incorporado à notação de Bishop fixando um componente de \(\phi\) igual a \(1\), de modo que seu coeficiente contribui com a mesma constante para todo escore.
+
+Para a demonstração de convergência, definimos \(\tilde{y}_i=2t_i-1\), de modo que os rótulos de classe sejam \(-1\) e \(+1\).\footnote{Bishop utiliza \(y_n=\sigma(\symbf{w}^{\mathsf T}\phi(\symbf{x}_n))\), em que \(\sigma\) é a sigmoide logística, para a probabilidade ajustada da classe \(1\). O til identifica aqui o rótulo observado com sinal.} A amostra é \emph{estritamente separável linearmente} nos atributos escolhidos se algum \(\symbf{w}_*\) satisfaz
+\be
+\tilde{y}_i\,\symbf{w}_*^{\mathsf T}\phi(\symbf{x}_i)>0
+\qquad\text{para todo }i.
+\label{eq:separation}
+\ee
+A desigualdade exige que todos os exemplos de treinamento estejam estritamente em seus respectivos lados da superfície de decisão. Em uma amostra finita, o menor desses escores com sinal é positivo. Sua forma normalizada quantificará a dificuldade do problema de aprendizado do perceptron.
+
+\subsection{Limite finito do número de erros}
+
+Seja \(\rho_{\max}=\max_i\norm{\symbf{z}_i}\) a maior norma euclidiana dos vetores de atributos \(\symbf{z}_i=\phi(\symbf{x}_i)\). Se um intercepto for incorporado como atributo constante unitário, então \(\rho_{\max}\ge1\). O escore homogêneo da \cref{eq:score} fornece um hiperplano separador que passa pela origem de \(\R^p\). Seja \(\symbf{a}\) um separador unitário de referência com margem \(\gamma=\min_i\tilde{y}_i\symbf{a}^{\mathsf T}\symbf{z}_i>0\). Essa é a margem de \(\symbf{a}\) e pode ser menor que a margem máxima. Começamos com \(\symbf{w}_0=\symbf{0}\) e contamos cada empate ou erro como ocasião para uma correção. Se o caso \(i\) produz \(\tilde{y}_i\symbf{w}_m^{\mathsf T}\symbf{z}_i\le0\) após \(m\) correções, atualizamos por
+\be
+\symbf{w}_{m+1}=\symbf{w}_m+\tilde{y}_i\symbf{z}_i.
+\label{eq:perceptron-update}
+\ee
+Para um caso positivo, somamos seu vetor de atributos; para um caso negativo, subtraímos esse vetor. A análise acompanha o progresso ao longo do separador de referência e o comprimento total do vetor atualizado.
+
+O produto escalar da \cref{eq:perceptron-update} com \(\symbf{a}\) aumenta a projeção em pelo menos \(\gamma\) a cada correção. O quadrado da norma euclidiana aumenta em no máximo \(\rho_{\max}^{2}\), pois o termo cruzado é \(2\tilde{y}_i\symbf{w}_m^{\mathsf T}\symbf{z}_i\le0\). Após \(M\) correções,
+\be
+\symbf{a}^{\mathsf T}\symbf{w}_M\ge M\gamma,
+\qquad
+\norm{\symbf{w}_M}^2\le M\rho_{\max}^{2}.
+\label{eq:perceptron-ineq}
+\ee
+Cauchy--Schwarz limita \(\symbf{a}^{\mathsf T}\symbf{w}_M\) por \(\norm{\symbf{w}_M}\). Assim, \(M\gamma\le\sqrt{M}\rho_{\max}\), o que implica \(M\le\rho_{\max}^{2}/\gamma^2\) para \(M>0\). Esse é o limite finito do número de erros na forma usual do argumento de Novikoff \cite{novikoff}. Passagens repetidas por toda a amostra devem finalmente produzir uma passagem sem correção. O vetor separador específico pode depender da ordem de apresentação. Para \(\rho_{\max}\) e \(\gamma\) fixos, o limite independe do número de casos \(n\).
+
+\subsection{Extensões e limitações}
+
+Aizerman, Braverman e Rozonoer estudaram funções potenciais no reconhecimento de padrões \cite{aizerman}. Sua formulação é um antecedente dos métodos de kernel, nos quais avaliações de similaridade substituem produtos escalares em uma representação que pode admitir fronteiras não lineares nas variáveis brutas. Efron investigou o procedimento de correção do perceptron quando não existe um vetor separador \cite{efron}. Block e Levin examinaram a limitação de procedimentos iterativos relacionados para desigualdades lineares \cite{block}. Esses estudos abordam o comportamento da regra de correção sob diferentes hipóteses sobre os dados.
+
+Minsky e Papert analisaram limites de representação de classes específicas de perceptrons \cite{minsky}. Seu trabalho torna a escolha dos atributos e conexões disponíveis parte da questão matemática. Uma rede multicamadas pode construir representações intermediárias. Se ela aprende uma representação útil depende do procedimento de treinamento, do objetivo e dos dados. Krauth e M\'ezard estudaram o aprendizado com estabilidade ótima \cite{krauth}, um critério geométrico relacionado à margem de um separador. A maximização da margem tornou-se posteriormente central na classificação por vetores de suporte \cite{cortes}. Na \cref{sec:logistic}, uma solução de margem máxima também surgirá da dinâmica da regressão logística.
+
+\section{Geometria no espaço de atributos}
+\label{sec:geometry}
+
+Uma fronteira separadora é uma reta em dois atributos e um plano ordinário em três. Na dimensão \(p\), a mesma equação especifica um hiperplano. O mapa de atributos determina o sistema de coordenadas dessa afirmação. Uma fronteira reta no espaço de atributos pode corresponder a uma fronteira curva nas variáveis originais.
+
+\subsection{Um plano separador e uma tabela de atributos}
+\label{sec:feature-example}
+
+Para o exemplo tridimensional da \cref{fig:plane}, tomamos o mapa de atributos como a identidade, de modo que as três coordenadas observadas já sejam os três atributos. Com \(\symbf{w}=(1,1,1)^{\mathsf T}\), o escore é \(s=x_1+x_2+x_3\). Ele assume o valor \(2\) em \(A=(1,0,1)\), pertencente à classe \(1\), e \(-2\) em \(B=(-1,-1,0)\), pertencente à classe \(0\). O plano \(s=0\) situa esses dois casos e os demais pontos rotulados na figura nos lados exigidos.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{Bishop_Separating_Plane_3D.png}
+\caption{Observações sintéticas em lados opostos de \(x_1+x_2+x_3=0\). O vetor de pesos \((1,1,1)^{\mathsf T}\) é normal ao plano separador.}
+\label{fig:plane}
+\end{figure}
+
+Como exemplo de um mapa de atributos não trivial, seja \(x\) o número de dias desde a última compra de um cliente, registrado na data em que desejamos realizar uma previsão. Definimos o primeiro atributo \(u\) como o tempo transcorrido em unidades de 30 dias e o segundo atributo \(v\) como a indicadora de mais de 30 dias. Então
+\be
+\phi(x)=(u,v)^{\mathsf T},
+\qquad
+u=x/30,\qquad v=\ind\{x>30\}.
+\label{eq:customer-map}
+\ee
+Aqui, \(\ind\{\cdot\}\) é igual a um quando sua condição é satisfeita e zero caso contrário. O rótulo \(t\) é um se ocorrer uma compra nos 30 dias seguintes e zero caso contrário. Os quatro casos da \cref{fig:feature-table} possuem linhas de atributos \((0.5,0),(1,0),(1.5,1),(2,1)\) e coluna-alvo \((1,1,0,0)^{\mathsf T}\). A linha destacada do cliente C ilustra a distinção entre \(x=45\), o ponto de atributos \(\phi(45)=(1.5,1)^{\mathsf T}\) e o rótulo \(t=0\).
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{Bishop_Feature_Map_Training_Data.png}
+\caption{Quatro registros sintéticos de clientes. As duas colunas azuis contêm os atributos utilizados no cálculo do escore. A última coluna contém a classe observada para cada caso.}
+\label{fig:feature-table}
+\end{figure}
+
+Escolhemos \(\symbf{w}=(1,-3)^{\mathsf T}\) para ilustrar um vetor separador. O escore é \(u-3v\), de modo que os quatro casos A a D fornecem \(0.5,1,-1.5,-1\), respectivamente. Na reta \(u-3v=0\), um deslocamento tangente como \((3,1)^{\mathsf T}\) possui produto escalar nulo com \(\symbf{w}\). Mais geralmente, se \(\symbf{z}_1\) e \(\symbf{z}_2\) pertencem a uma fronteira da forma \(\symbf{w}^{\mathsf T}\symbf{z}=0\), então \(\symbf{w}^{\mathsf T}(\symbf{z}_1-\symbf{z}_2)=0\). Assim, \(\symbf{w}\) é perpendicular às direções tangentes à superfície de decisão.
+
+\subsection{Distância com sinal e probabilidade prevista}
+\label{sec:distance}
+
+Para \(\symbf{w}\ne\symbf{0}\), definimos \(\widehat{\symbf{w}}=\symbf{w}/\norm{\symbf{w}}\). Seja \(Q\) a projeção ortogonal de um ponto de atributos \(\symbf{z}=\phi(\symbf{x})\) sobre o hiperplano \(\mathcal H=\{\symbf{z}':\symbf{w}^{\mathsf T}\symbf{z}'=0\}\). O vetor \(\symbf{z}-Q\) é perpendicular a \(\mathcal H\). Sua componente ao longo da normal unitária fornece a distância com sinal \(d\). Como \(\symbf{w}^{\mathsf T}Q=0\), temos
+\be
+d=\widehat{\symbf{w}}^{\mathsf T}(\symbf{z}-Q)
+  =\frac{\symbf{w}^{\mathsf T}\symbf{z}}{\norm{\symbf{w}}},
+\qquad
+s_{\symbf{w}}(\symbf{x})=\norm{\symbf{w}}\,d.
+\label{eq:signed-distance}
+\ee
+O ponto \(Q=\symbf{z}-d\widehat{\symbf{w}}\) é o pé da perpendicular. A distância é positiva na direção da normal unitária e negativa no lado oposto, e \(|d|=\norm{\symbf{z}-Q}\) é seu comprimento ordinário. A equivalência entre \(s_{\symbf{w}}(\symbf{x})=0\) e \(d=0\) vale para toda escala não nula da magnitude dos pesos. Quando os pesos são nulos, o escore se anula em todos os pontos, de modo que não há uma direção normal privilegiada.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{Bishop_Signed_Distance.png}
+\caption{O cliente C está no lado negativo de \(u-3v=0\). O deslocamento de \(Q\) até C é antiparalelo à normal positiva, portanto a distância com sinal é negativa.}
+\label{fig:distance}
+\end{figure}
+
+Para o cliente C, \(\norm{\symbf{w}}=\sqrt{10}\) e \(s=1.5-3=-1.5\). Logo, \(d=-1.5/\sqrt{10}\simeq-0.474\) e \(Q=(1.65,0.55)^{\mathsf T}\), como na \cref{fig:distance}. A projeção é um ponto no plano ambiente de atributos, de modo que sua segunda coordenada pode estar entre 0 e 1, embora a indicadora observada seja binária. O ponto de atributos observado é C, e \(Q\) fornece a posição sobre a reta a partir da qual a distância é medida. Na regressão logística, a probabilidade estimada é obtida aplicando a sigmoide ao escore. A grandeza observada diante da qual avaliamos essa probabilidade é o rótulo \(t=0\) desse cliente.
+
+Se um intercepto \(b\) for escrito separadamente e o vetor de atributos não constantes for \(\symbf{\psi}(\symbf{x})\), um escore afim tem a forma \(s=b+\symbf{\beta}^{\mathsf T}\symbf{\psi}(\symbf{x})\), em que \(\symbf{\beta}\) reúne os coeficientes não constantes. A normal à fronteira nas coordenadas dos atributos não constantes é \(\symbf{\beta}\). Para \(\symbf{\beta}\ne\symbf{0}\), a distância com sinal nessas coordenadas é \(s/\norm{\symbf{\beta}}\). Em uma representação aumentada com primeira coordenada \(1\), o produto escalar de Bishop ainda fornece o escore. A norma apropriada para uma distância geométrica depende do espaço em que a projeção é tomada.
+
+\FloatBarrier
+
+\section{XOR e atributos de interação}
+\label{sec:xor}
+
+A função ou exclusivo possui duas entradas binárias \(a,b\in\{0,1\}\) e define \(t=1\) precisamente quando elas diferem. Os pontos positivos \((0,1)\) e \((1,0)\) estão em dois vértices opostos do quadrado unitário. Os pontos negativos \((0,0)\) e \((1,1)\) estão nos outros dois. O ponto médio de cada segmento da mesma classe é \((1/2,1/2)\). Um escore afim estritamente positivo em ambos os vértices positivos seria positivo em seu ponto médio, pois preserva médias. O mesmo escore teria de ser negativo no mesmo ponto médio ao tomar a média dos dois vértices negativos. Os fechos convexos que se intersectam excluem, portanto, a separação por uma única reta, como ilustrado na \cref{fig:xor}.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{XOR_Infographic.png}
+\caption{Os dois segmentos de mesma classe do ou exclusivo (XOR) se intersectam no plano de entrada. Uma fronteira não linear nesse plano pode separar os quatro vértices.}
+\label{fig:xor}
+\end{figure}
+
+Para as quatro combinações de entrada igualmente frequentes, a taxa da classe 1 é \(1/2\) para cada valor de \(a\), e também é \(1/2\) para cada valor de \(b\). Cada atributo individual é independente do alvo nesse delineamento balanceado. O par \((a,b)\) determina exatamente o alvo. Quando \(b=0\), aumentar \(a\) altera a classe de \(0\) para \(1\), enquanto para \(b=1\) a altera de \(1\) para \(0\). Essa inversão cancela a associação marginal. Uma regra determinística pode, portanto, coexistir com correlação marginal nula. Frequências diferentes para as quatro combinações de entrada podem produzir diferentes correlações marginais.
+
+Um atributo de interação restabelece a separabilidade linear. Tomamos \(\phi(a,b)=(1,a,b,ab)^{\mathsf T}\) e \(\symbf{w}=(-3/4,1,1,-2)^{\mathsf T}\), de modo que
+\be
+s(a,b)=a+b-2ab-\tfrac34.
+\label{eq:xor-score}
+\ee
+O escore é \(1/4\) nos vértices positivos e \(-3/4\) nos negativos. Seu conjunto de zeros é afim nas coordenadas \((a,b,ab)\). No plano original, ele é parte de uma hipérbole, pois a \cref{eq:xor-score} se anula quando \((a-1/2)(b-1/2)=-1/8\). Outras representações, incluindo unidades ocultas em uma rede neural ou uma árvore de decisão que divide os dados segundo ambos os atributos, também podem representar XOR. No exemplo balanceado, uma árvore gulosa pode encontrar ganho nulo em qualquer primeira divisão considerada isoladamente. Um procedimento de treinamento precisa ser capaz de alcançar a interação relevante.
+
+\section{Regressão logística em dados separáveis}
+\label{sec:logistic}
+
+O exercício 4.14 pergunta o que acontece com a verossimilhança logística não regularizada quando escolhemos um vetor cuja fronteira de decisão separa estritamente as classes e tornamos sua norma arbitrariamente grande \cite[p.~222]{bishop}. Em 37:02 da gravação, a equação \(\symbf{w}^{\mathsf T}\phi(\symbf{x})=0\) é discutida como uma possível condição de otimalidade. Essa igualdade define a fronteira de decisão em toda escala positiva de um vetor separador, independentemente da otimização da verossimilhança. A verossimilhança depende dos escores não nulos do treinamento, cada um dos quais é o produto da distância com sinal à fronteira pela norma dos pesos, como na \cref{eq:signed-distance}. O ponto \(Q\) da \cref{sec:distance} é o pé da perpendicular à fronteira, e a probabilidade prevista da classe \(1\) é a sigmoide logística \(\sigma(s)\) do escore \(s\).
+
+\subsection{Verossimilhança binária e demonstração por escala}
+
+Seja \(p_{\symbf{w}}(\symbf{x})\) a probabilidade, segundo o modelo, de que o rótulo seja um. Na regressão logística, \(p_{\symbf{w}}(\symbf{x})=\sigma(s_{\symbf{w}}(\symbf{x}))\), em que a sigmoide logística é \(\sigma(s)=(1+e^{-s})^{-1}\). Seu valor em \(s=0\) é \(1/2\). Para \(\tilde{y}_i=2t_i-1\), a probabilidade atribuída à classe observada do caso de treinamento \(i\) é \(\sigma(\tilde{y}_i\symbf{w}^{\mathsf T}\symbf{z}_i)\). Isso decorre de \(1-\sigma(s)=\sigma(-s)\) para um caso rotulado como zero.
+
+Supondo que os rótulos sejam condicionalmente independentes dados os atributos e os parâmetros, a verossimilhança \(L\) e a log-verossimilhança negativa \(\ell\) são
+\be
+\begin{aligned}
+L(\symbf{w})
+  &=\prod_{i=1}^{n}\sigma(\tilde{y}_i\symbf{w}^{\mathsf T}\symbf{z}_i),\\
+\ell(\symbf{w})
+  &=-\log L(\symbf{w})
+   =\sum_{i=1}^{n}\log\!\left(1+e^{-\tilde{y}_i\symbf{w}^{\mathsf T}\symbf{z}_i}\right).
+\end{aligned}
+\label{eq:likelihood}
+\ee
+Todo escore finito fornece uma probabilidade estritamente entre 0 e 1, de modo que \(L(\symbf{w})<1\) para qualquer \(\symbf{w}\) finito em uma amostra não vazia. O limite inferior da função de perda é zero.
+
+Tomemos um separador estrito \(\symbf{w}_*\) que satisfaz a \cref{eq:separation} e seja \(\mu_i=\tilde{y}_i\symbf{w}_*^{\mathsf T}\symbf{z}_i>0\) seu escore com sinal para o caso \(i\). Escolhemos \(c>0\) e definimos \(\symbf{w}=c\symbf{w}_*\). Os escores são multiplicados por \(c\) e mantêm os mesmos sinais e conjunto de zeros. Ao longo dessa semirreta,
+\be
+L(c\symbf{w}_*)=\prod_{i=1}^n\frac{1}{1+e^{-c\mu_i}}
+\;\longrightarrow\;1
+\qquad(c\to\infty).
+\label{eq:likelihood-limit}
+\ee
+Cada fator cresce com \(c\), pois \(\mu_i>0\). O produto aproxima-se, assim, do limite superior de 1, enquanto \(\ell(c\symbf{w}_*)\to 0\). Como a verossimilhança dos parâmetros finitos é estritamente inferior a 1, o supremo é 1 e o estimador de máxima verossimilhança não possui valor finito. Albert e Anderson situam esse caso em uma análise mais ampla de separação completa, separação quase completa e sobreposição \cite{albert}.
+
+Reciprocamente, se \(L(\symbf{w}_k)\to 1\), toda probabilidade do rótulo observado tende a 1, de modo que \(\tilde{y}_i\symbf{w}_k^{\mathsf T}\symbf{z}_i\to+\infty\) para todo \(i\). Como há um número finito de casos, todos esses escores são positivos para \(k\) suficientemente grande. Portanto, toda sequência maximizante é eventualmente constituída por separadores estritos. A desigualdade \(\lvert\symbf{w}_k^{\mathsf T}\symbf{z}_i\rvert\le\norm{\symbf{w}_k}\norm{\symbf{z}_i}\) também força a norma dos parâmetros a divergir. Essa recíproca e a \cref{eq:likelihood-limit} estabelecem as duas direções da afirmação de limite do exercício 4.14. A expressão de Bishop sobre obter a solução de máxima verossimilhança refere-se a esse limite, pois não existe um maximizador finito.
+
+\subsection{Ilustrações numéricas}
+
+Na \cref{fig:scaling}, há um atributo \(\phi(x)=x\), com \(t=0\) em \(x=-1\) e \(t=1\) em \(x=1\). Tomar \(w=c>0\) fornece uma margem \(c\) a cada caso. A curva de probabilidade ajustada é \(p_c(x)=\sigma(cx)\), a verossimilhança é \(\sigma(c)^2\) e a perda é \(2\log(1+e^{-c})\). A fronteira \(x=0\) é comum a todas as curvas. A probabilidade de cada classe correta é aproximadamente \(0.881\) para \(c=2\) e \(0.993\) para \(c=5\).
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{Bishop_4_14_Visual.png}
+\caption{A curva logística torna-se mais íngreme à medida que \(c\) aumenta. A perda de treinamento dos dois pontos aproxima-se de zero, e o limiar de probabilidade \(1/2\) é atingido em \(x=0\) para todo \(c>0\).}
+\label{fig:scaling}
+\end{figure}
+
+O exemplo dos clientes fornece o cálculo bidimensional correspondente. Para C, a distância com sinal é \(d=-1.5/\sqrt{10}\) tanto para \(\symbf{w}=(1,-3)^{\mathsf T}\) quanto para \(2\symbf{w}\), pois ambos os vetores definem a mesma reta orientada. O escore muda de \(-1.5\) para \(-3\), de modo que a probabilidade da classe registrada \(t=0\) aumenta de \(\sigma(1.5)\simeq0.818\) para \(\sigma(3)\simeq0.953\). Os outros três casos de treinamento se comportam da mesma maneira com suas próprias margens positivas. Isso conecta a geometria da \cref{eq:signed-distance} ao produto da \cref{eq:likelihood-limit}.
+
+\subsection{Curvatura, existência e exercícios subsequentes}
+
+Escrevemos \(p_i=\sigma(\symbf{w}^{\mathsf T}\symbf{z}_i)\) e seja \(\symbf{p}=(p_1,\ldots,p_n)^{\mathsf T}\). Para a perda da \cref{eq:likelihood}, a diferenciação em relação aos coeficientes fornece \(\nabla\ell=\Phi^{\mathsf T}(\symbf{p}-\symbf{t})\). Diferenciando novamente, obtemos a matriz do exercício 4.15 de Bishop,
+\be
+H=\Phi^{\mathsf T}\symbf{R}\Phi,\qquad
+\symbf{R}=\operatorname{diag}\bigl(p_i(1-p_i)\bigr)_{i=1}^n .
+\label{eq:hessian}
+\ee
+Para pesos finitos, todo elemento diagonal de \(\symbf{R}\) é positivo. Essa é a notação da equação (4.97) de Bishop. Para interpretar geometricamente a curvatura, tomamos uma direção \(\symbf{h}\in\R^p\) e formamos a expressão quadrática
+\be
+\symbf{h}^{\mathsf T}H\symbf{h}
+=\sum_{i=1}^n p_i(1-p_i)(\symbf{z}_i^{\mathsf T}\symbf{h})^2.
+\label{eq:hessian-quadratic}
+\ee
+A Hessiana da perda é semidefinida positiva e é definida positiva se \(\Phi\) tem posto completo de colunas. Nesse caso, a perda é estritamente convexa. O mínimo único solicitado no exercício 4.15 requer também que o ínfimo seja atingido. Isso não ocorre sob a separação estrita do exercício 4.14, mesmo quando \(\Phi\) possui posto completo de colunas, como mostram as duas colunas de atributos do exemplo dos clientes. A log-verossimilhança é côncava, pois é o negativo da perda.
+
+Sob sobreposição, o modelo logístico identificável usual possui uma estimativa de máxima verossimilhança finita. No caso de separação quase completa, uma direção pode atribuir escore com sinal nulo a alguns casos e positivo a outros, com os casos da fronteira impedindo a separação estrita. A verossimilhança ainda pode melhorar ao longo de uma semirreta divergente \cite{albert}. Adicionar \((\lambda/2)\norm{\symbf{w}}^2\) torna a função objetivo estritamente convexa para todo \(\lambda>0\). Penalizar todos os coeficientes como nessa expressão também garante coercividade. Se alguns coeficientes não forem penalizados, a coercividade requer também controle da perda ao longo dessas direções. O único minimizador finito da função objetivo inteiramente penalizada é função de \(\lambda\).
+
+Os exercícios subsequentes de Bishop desenvolvem a sequência \cite[pp.~222--223]{bishop}. O exercício 4.16 introduz incerteza sobre os rótulos observados. Os exercícios 4.17 e 4.18 tratam das derivadas da softmax e do gradiente da entropia cruzada multiclasse. O exercício 4.19 pede as derivadas da verossimilhança na regressão probit. O exercício 4.20 estuda a semidefinição positiva da Hessiana logística multiclasse. Paula oferece uma apresentação complementar da regressão logística e da inferência em português \cite[\S4.6]{paula}.
+
+\subsection{A direção selecionada pelo descenso do gradiente}
+
+A demonstração por escala estabelece o que a verossimilhança permite. A dinâmica de otimização determina a trajetória percorrida no espaço de parâmetros. Para atributos fixos e dados binários estritamente separáveis, seja \(\symbf{w}_{\mathrm{SVM}}\) o minimizador de \(\tfrac12\norm{\symbf{w}}^2\) sujeito a \(\tilde{y}_i\symbf{w}^{\mathsf T}\symbf{z}_i\ge1\) para todo \(i\). Esse é o problema euclidiano da máquina de vetores de suporte (SVM) de margem rígida para preditores lineares homogêneos. A norma mínima sob restrições de escore unitário com sinal corresponde à margem geométrica máxima. Se um intercepto for incorporado como atributo constante de \(\symbf{z}\), seu coeficiente participa da norma ao quadrado. A formulação padrão com intercepto livre minimiza somente a norma dos coeficientes angulares.
+
+Sob as hipóteses de seu teorema 3, Soudry et al.\ mostram que o descenso do gradiente em lote completo aplicado à perda logística não regularizada de um preditor homogêneo, com passo positivo fixo suficientemente pequeno, produz iteradas \(\symbf{w}_k\) que satisfazem
+\be
+\symbf{w}_k=\symbf{w}_{\mathrm{SVM}}\log k+\symbf{\rho}_k,
+\qquad
+\norm{\symbf{\rho}_k}=O(\log\log k),
+\label{eq:soudry}
+\ee
+em que \(k\) denota o índice da iteração \cite{soudry}. O resultado vale para qualquer inicialização. O resíduo é \(O(\log\log k)\) em geral e limitado para quase todo conjunto de dados. A versão publicada em periódico cobre os casos excepcionais de medida zero que não estão contemplados pelo teorema da conferência. A norma dos parâmetros cresce ilimitadamente, e \(\symbf{w}_k/\norm{\symbf{w}_k}\) converge para \(\symbf{w}_{\mathrm{SVM}}/\norm{\symbf{w}_{\mathrm{SVM}}}\). A afirmação utiliza a geometria euclidiana da parametrização escolhida e essa regra específica de otimização. Alterar a escala das coordenadas dos atributos ou o otimizador pode modificar a geometria da direção selecionada.
+
+Quando o perceptron encontra um separador estrito, suas correções cessam. Para pesos finitos, a sigmoide logística ainda atribui a cada caso uma probabilidade inferior a 1 para sua classe observada. O descenso do gradiente continua aumentando as margens assintóticas da \cref{eq:soudry}, mesmo depois que todos os casos de treinamento possuem a classe prevista correta. A \cref{tab:convergence} registra o comportamento das diferentes grandezas nessas condições.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Resultados de convergência dos dois procedimentos de ajuste em dados separáveis.}
+\label{tab:convergence}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.24\linewidth}YY@{}}
+\toprule
+\textbf{Grandeza} & \textbf{Correções do perceptron} & \textbf{Descenso do gradiente logístico sob a \cref{eq:soudry}} \\
+\midrule
+Classificações de treinamento & Um separador estrito é encontrado após um número finito de correções sob apresentação repetida. & Os sinais tornam-se corretos devido ao crescimento de todos os escores com sinal. \\
+Norma dos parâmetros & Os pesos deixam de mudar quando todos os casos possuem o sinal exigido. & A norma diverge para infinito. \\
+Direção e objetivo & A regra de correção produz um separador viável. & A direção normalizada tende à solução de margem rígida. A verossimilhança aproxima-se de 1. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\FloatBarrier
+
+\section{Modelagem preditiva em dados estruturados}
+\label{sec:tabular}
+
+Em uma aplicação de vendas, a análise pode prever um evento binário, como uma compra no mês seguinte, uma quantidade, como o número de unidades vendidas, ou uma série temporal da demanda futura. Cada formulação exige um alvo, um horizonte de previsão e um registro das informações disponíveis na origem da previsão. Um atributo registrado após essa origem pode fazer com que os resultados em dados históricos pareçam melhores do que o mesmo modelo obteria em uso. Testes de previsão fora da amostra devem reconstruir o conjunto de informações em cada origem da previsão \cite{tashman}.
+
+\subsection{Interações e respostas heterogêneas}
+
+Consideremos uma campanha com dois segmentos e duas atribuições de oferta. A \cref{tab:offer} apresenta taxas de compra ilustrativas. A resposta difere por segmento, de modo que uma única comparação marginal pode ocultar uma interação forte. Com representação igual dos dois segmentos em cada grupo de oferta, a taxa de compra agregada é \(14\%\) nas duas colunas. Os dados ainda contêm uma inversão de \(12\) pontos percentuais em cada direção. Em um modelo ajustado, uma interação entre segmento e oferta permite ao escore representar essa mudança de sinal.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Taxas de compra hipotéticas que ilustram uma interação baseada no ou exclusivo (XOR). A última coluna é a diferença entre as duas taxas dentro de cada segmento.}
+\label{tab:offer}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\textbf{Segmento} & \textbf{Sem oferta} & \textbf{Com oferta} & \textbf{Diferença} \\
+\midrule
+A & \(8\%\) & \(20\%\) & \(+12\) pontos percentuais \\
+B & \(20\%\) & \(8\%\) & \(-12\) pontos percentuais \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Na prática, convém examinar as contagens por célula, as taxas dentro das células e sua incerteza amostral antes de ajustar um modelo flexível. Uma regressão logística com interação pré-especificada fornece uma referência interpretável. Árvores com boosting podem representar muitas interações por divisões sucessivas, com desempenho dependente da profundidade e do procedimento de busca. Uma seleção de atributos baseada somente na correlação marginal pode descartar uma ou ambas as variáveis antes que a interação seja considerada. A confirmação em uma coorte posterior ajuda a distinguir uma relação estável de variação amostral, mudanças de direcionamento ou uma associação específica de uma campanha. Mesmo quando existe uma interação útil, os desfechos de compra podem se sobrepor, pois clientes com os mesmos atributos observados podem responder de maneiras diferentes.
+
+\subsection{Eventos raros, avaliação e calibração}
+
+Suponhamos que \(1\%\) dos clientes comprem na janela de previsão. Atribuir a classe 0 a todos produz \(99\%\) de acurácia e revocação nula entre os compradores. Grandezas mais informativas para uma decisão de triagem são a precisão, fração de casos sinalizados que são positivos, e a revocação, fração dos positivos reais que são sinalizados. Uma curva precisão--revocação descreve como essas grandezas variam com o limiar e evidencia a importância da prevalência nos eventos raros \cite{saito}. Se uma equipe pode contatar somente 500 clientes, a precisão e a revocação entre os 500 maiores escores abordam o volume e o rendimento desse fluxo de trabalho específico.
+
+Um teste ordenado temporalmente, na prevalência da população de interesse, permite uma avaliação realista. A escolha do modelo, a ponderação das classes, a reamostragem e a seleção do limiar pertencem aos dados de treinamento e validação. Mudanças na ponderação das classes podem alterar o escore ajustado e sua calibração probabilística. Uma verificação separada das probabilidades ajustadas é apropriada quando seus valores numéricos participam de uma decisão. Seja \(Y\) o desfecho binário de compra e \(P\) o escore aleatório interpretado como probabilidade. Calibração significa \(\E[Y\mid P]=P\) sob a distribuição de avaliação. Por exemplo, casos com escore próximo de \(0.10\) devem apresentar uma taxa de compra próxima de \(10\%\) em um intervalo suficientemente populoso. Gráficos de calibração e regras de pontuação próprias, como a perda logarítmica e o escore de Brier, quantificam aspectos diferentes do desempenho probabilístico \cite{gneiting}.
+
+\subsection{Da previsão à intervenção}
+
+Uma probabilidade de compra descreve o desfecho sob um regime especificado de geração dos dados. Para decidir quem abordar, a grandeza relevante pode ser o efeito de fazer uma oferta. Sejam \(Y(1)\) e \(Y(0)\) os desfechos potenciais de compra com e sem a oferta. Para um perfil de cliente \(\symbf{x}\), escrevemos o efeito médio condicional como \(\tau(\symbf{x})=\E[Y(1)-Y(0)\mid\symbf{X}=\symbf{x}]\). Uma equipe que anteriormente enviava ofertas a compradores prováveis pode observar uma taxa alta de resposta entre os destinatários mesmo quando a oferta raramente altera a decisão deles. A atribuição aleatória dentro dos segmentos pode identificar as diferenças médias desses segmentos sob as condições do experimento \cite{athey}.
+
+Para uma decisão comercial simples com a mesma contribuição \(r(\symbf{x})\) por compra em ambos os grupos e um custo de oferta \(c_{\mathrm{off}}(\symbf{x})\) incorrido por atribuição, a contribuição incremental esperada é
+\be
+G(\symbf{x})=r(\symbf{x})\tau(\symbf{x})-c_{\mathrm{off}}(\symbf{x}).
+\label{eq:incremental-profit}
+\ee
+Nesse cálculo, contatar um cliente de alta propensão pode não ser vantajoso quando o incremento estimado é pequeno. Margens diferentes nos dois grupos, restrições de capacidade ou custos dependentes do resgate exigem as mudanças correspondentes no cálculo do valor esperado. No crédito, a questão histórica de seleção da \cref{sec:history} também torna o processo de coleta dos dados parte de qualquer afirmação sobre como um modelo generaliza para candidatos sob uma nova política.
+
+\section{Previsão na era da IA generativa}
+\label{sec:generative}
+
+Esta seção compara modelos de linguagem transformers de propósito geral, redes neurais treinadas para tarefas específicas e modelos convencionais de estatística e aprendizado de máquina nos dados e desfechos relevantes para cada tarefa. Os sistemas diferem em arquitetura, objetivo de treinamento, dados e implantação. Transformers utilizam atenção para combinar representações de tokens de maneira dependente do conteúdo \cite{vaswani}. Modelos de linguagem generativos pré-treinados do tipo transformer (GPT) utilizam um objetivo sequencial causal. Para tokens \(a_1,\ldots,a_L\), o modelo atribui uma probabilidade a cada \(a_j\) dados os tokens anteriores \(a_{<j}\), de modo que a probabilidade da sequência é \(\prod_{j=1}^{L}p(a_j\mid a_{<j})\). Brown et al.\ demonstraram aprendizado em contexto ao instruir um modelo a executar tarefas sem ajustar seus parâmetros \cite{brown-gpt}. Devlin et al.\ demonstraram o ajuste fino de transformers pré-treinados em tarefas posteriores de previsão \cite{bert}.
+
+\subsection{Entradas estruturadas e tarefas linguísticas rotineiras}
+
+Um modelo de linguagem pré-treinado pode classificar em categorias cujas definições mudam, lendo definições e exemplos no momento da inferência. Formatar registros não estruturados, redigir respostas e resumir notas são tarefas naturalmente expressas em linguagem. Quando uma previsão utiliza atributos estruturados e uma definição estável do desfecho, um modelo logístico ou um conjunto de árvores possui um esquema explícito de entrada e um escore que pode ser monitorado, calibrado e avaliado diretamente. Custo de treinamento, latência de inferência, vazão, manutenção e trabalho necessário para detectar ou corrigir erros importam juntamente com o resultado principal do teste.
+
+As evidências para dados estruturados sustentam a comparação de famílias sob um protocolo comum. Grinsztajn, Oyallon e Varoquaux encontraram desempenho elevado de métodos baseados em árvores nos conjuntos tabulares de tamanho médio que estudaram \cite{grinsztajn}. Hollmann et al.\ relataram resultados expressivos com poucos dados usando a Prior-data Fitted Network tabular (TabPFN) \cite{hollmann}. TabArena compara árvores ajustadas, modelos neurais, modelos fundacionais tabulares e conjuntos de modelos, informando custos de treinamento e inferência \cite{tabarena}. Em cada caso, os resultados dependem dos tamanhos amostrais, das métricas, dos orçamentos de ajuste e da cobertura dos conjuntos de dados. No atendimento ao cliente, Brynjolfsson, Li e Raymond estudaram a introdução escalonada de assistência generativa para 5.172 agentes. Os problemas resolvidos por hora aumentaram em \(15\%\) em média, com efeitos variáveis entre trabalhadores \cite{brynjolfsson}. Esse desfecho quantifica a produtividade naquela implantação.
+
+\subsection{Imagens médicas e fluxo de diagnóstico}
+\label{sec:medical}
+
+A interpretação de imagens e o raciocínio diagnóstico textual exigem avaliações específicas da tarefa. Em um estudo com 826 radiografias torácicas, dois radiologistas avaliaram laudos do M4CXR, sistema multimodal especializado construído em torno de um grande modelo de linguagem, e do ChatGPT-4o de propósito geral. A aceitabilidade avaliada pelos leitores foi de aproximadamente \(60\)--\(62\%\) para M4CXR e de \(42\)--\(45\%\) para ChatGPT-4o \cite{m4cxr}. A comparação avalia o desempenho específico da tarefa de dois sistemas da mesma família ampla de modelos. O resultado diz respeito aos sistemas e ao protocolo de validação daquele estudo.
+
+O ensaio randomizado sueco Mammography Screening with Artificial Intelligence (MASAI) avaliou um sistema dedicado de mamografia integrado a um fluxo de rastreamento. Sua análise de desempenho de rastreamento de 2025 relatou taxas de detecção de câncer de \(6.4\) e \(5.0\) por 1.000 participantes rastreadas nos grupos assistido por IA e controle, respectivamente, com taxas semelhantes de falsos positivos \cite{masai}. O ensaio randomizou 105.934 mulheres. A análise de 2026 do desfecho primário incluiu 105.915 mulheres após 19 exclusões. A taxa de câncer de intervalo foi de \(1.55\) por 1.000 participantes com rastreamento assistido por IA e de \(1.76\) por 1.000 com dupla leitura padrão. A razão de proporções foi \(0.88\) (intervalo de confiança de 95\% de \(0.65\)--\(1.18\)). O limite superior do intervalo de confiança ficou abaixo do limiar de não inferioridade pré-especificado de \(1.20\) \cite{masai-primary}. A modalidade, o desfecho e o desenho de avaliação diferem entre os exemplos de mamografia e radiografia torácica.
+
+Em um estudo randomizado de vinhetas diagnósticas, Goh et al.\ verificaram que conceder a médicos acesso a um grande modelo de linguagem não produziu melhora estatisticamente significativa no raciocínio diagnóstico medido em relação aos recursos convencionais, sob as condições do estudo \cite{goh}.
+% A verificar: pontuação do modelo isolado em relação aos dois grupos de médicos.
+Em uma análise exploratória, o modelo isolado obteve pontuação superior à de ambos os grupos de médicos na rubrica de raciocínio diagnóstico. Isso separa a questão do desempenho do modelo em uma tarefa do desempenho medido de um fluxo de trabalho que incorpora o modelo. Um sistema clínico pode utilizar um modelo de imagem para um achado específico e um modelo de linguagem para reunir a história clínica ou resumir as evidências disponíveis. Avaliar a combinação exige medir as decisões resultantes no contexto proposto.
+
+\subsection{Ciclos de financiamento e limites de um benchmark}
+
+Contrações passadas na pesquisa em IA refletiram a interação entre expectativas, limites técnicos e decisões de financiamento. O estudo de Agar sobre o relatório Lighthill relaciona a controvérsia no Reino Unido às condições e aos objetivos das instituições de pesquisa \cite{agar}. Um resultado matemático sobre uma arquitetura especificada e uma decisão de política que afeta uma área são afirmações com tipos diferentes de evidência.
+
+O Venture Monitor da PitchBook e da National Venture Capital Association (NVCA) informou que o valor das transações de capital de risco nos Estados Unidos foi de \(515.8\) bilhões de dólares dos Estados Unidos (USD) em todos os setores até o terceiro trimestre de 2026. A inteligência artificial respondeu por \(82.7\%\) desse valor. As transações no terceiro trimestre totalizaram USD \(98.4\) bilhões, aproximadamente \(40\%\) abaixo do segundo trimestre \cite{venture-monitor}.
+
+Evidências de uma contração sustentada em toda a área exigiriam observar atividades de pesquisa, implantação e investimento ao longo de um período maior. No nível das aplicações individuais, uma questão mensurável é o custo por resultado correto ou utilizável. Um sistema pode melhorar em um benchmark enquanto sua integração, a carga de revisão ou seus modos de falha ainda limitam seu valor prático. As condições restritas do teste e o fluxo completo de trabalho merecem, portanto, avaliações próprias.
+
+\section{Conclusão}
+
+A distinção entre separabilidade e estimação tem uma consequência prática para a interpretação das saídas dos modelos. Um escore possui significado geométrico quando o mapa de atributos e o vetor normal são especificados. Sua interpretação probabilística depende do modelo e da maneira como o escore é ajustado e avaliado. Seu valor para uma decisão depende das consequências de agir com base nele. O exercício 4.14 é um exemplo tratável em que essas grandezas podem ser calculadas separadamente antes de formularmos questões semelhantes sobre um sistema de previsão, um conjunto de árvores ou um modelo generativo.
+
+\begin{thebibliography}{99}
+\small
+\setlength{\itemsep}{1.5pt plus .3pt}
+\interlinepenalty=10000
+\markboth{Referências}{Referências}
+
+\bibitem{video}
+O. L. Santos-Pereira, \emph{AI Talks \textbar{} Perceptrons}. Vídeo do YouTube, Osvaldo L. Santos-Pereira \textbar{} Research, 6 de dezembro de 2026.
+\url{https://www.youtube.com/watch?v=hxrooUrWyNA}
+
+\bibitem{note-perceptrons}
+O. L. Santos-Pereira, Perceptrons, nota do Substack (2026).
+\url{https://substack.com/@olsp1982/note/c-296384324}
+
+\bibitem{note-bishop}
+O. L. Santos-Pereira, nota do Substack sobre os exercícios de Bishop, o perceptron e a regressão logística (2026).
+\url{https://substack.com/@olsp1982/note/c-303832473}
+
+\bibitem{bishop}
+C. M. Bishop, \emph{Pattern Recognition and Machine Learning}. Springer, 2006.
+\url{https://www.microsoft.com/en-us/research/wp-content/uploads/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf}
+
+\bibitem{halley}
+E. Halley, An estimate of the degrees of the mortality of mankind, \emph{Philosophical Transactions of the Royal Society} \textbf{17}, 596--610 (1693).
+\url{https://doi.org/10.1098/rstl.1693.0007}
+
+\bibitem{legendre}
+A.-M. Legendre, \emph{Nouvelles méthodes pour la détermination des orbites des comètes}. F. Didot, Paris, 1805.
+\url{https://catalogue.bnf.fr/ark:/12148/cb30775990h}
+
+\bibitem{fisher}
+R. A. Fisher, The use of multiple measurements in taxonomic problems, \emph{Annals of Eugenics} \textbf{7}(2), 179--188 (1936).
+\url{https://doi.org/10.1111/j.1469-1809.1936.tb02137.x}
+
+\bibitem{durand}
+D. Durand, \emph{Risk Elements in Consumer Instalment Financing}. National Bureau of Economic Research, New York, 1941.
+\url{https://www.nber.org/books-and-chapters/risk-elements-consumer-instalment-financing}
+
+\bibitem{charney}
+J. G. Charney, R. Fj{\o}rtoft, and J. von Neumann, Numerical integration of the barotropic vorticity equation, \emph{Tellus} \textbf{2}(4), 237--254 (1950).
+\url{https://doi.org/10.3402/tellusa.v2i4.8607}
+
+\bibitem{glahn}
+H. R. Glahn and D. A. Lowry, The use of model output statistics (MOS) in objective weather forecasting, \emph{Journal of Applied Meteorology} \textbf{11}(8), 1203--1211 (1972).
+\url{https://journals.ametsoc.org/view/journals/apme/11/8/1520-0450_1972_011_1203_tuomos_2_0_co_2.xml}
+
+\bibitem{ledley}
+R. S. Ledley and L. B. Lusted, Reasoning foundations of medical diagnosis, \emph{Science} \textbf{130}(3366), 9--21 (1959).
+\url{https://doi.org/10.1126/science.130.3366.9}
+
+\bibitem{dombal}
+F. T. de Dombal, D. J. Leaper, J. R. Staniland, A. P. McCann, and J. C. Horrocks, Computer-aided diagnosis of acute abdominal pain, \emph{British Medical Journal} \textbf{2}(5804), 9--13 (1972).
+\url{https://doi.org/10.1136/bmj.2.5804.9}
+
+\bibitem{brown-translation}
+P. F. Brown et al., A statistical approach to machine translation, \emph{Computational Linguistics} \textbf{16}(2), 79--85 (1990).
+\url{https://aclanthology.org/J90-2002/}
+
+\bibitem{mcculloch}
+W. S. McCulloch and W. Pitts, A logical calculus of the ideas immanent in nervous activity, \emph{Bulletin of Mathematical Biophysics} \textbf{5}(4), 115--133 (1943).
+\url{https://doi.org/10.1007/BF02478259}
+
+\bibitem{rosenblatt}
+F. Rosenblatt, The perceptron: A probabilistic model for information storage and organization in the brain, \emph{Psychological Review} \textbf{65}(6), 386--408 (1958).
+\url{https://doi.org/10.1037/h0042519}
+
+\bibitem{novikoff}
+A. B. J. Novikoff, On convergence proofs for perceptrons, em \emph{Proceedings of the Symposium on the Mathematical Theory of Automata}, Microwave Research Institute Symposia Series, vol. XII, pp. 615--622. Polytechnic Press, 1963 (simpósio realizado em 1962).
+\url{https://cs.uwaterloo.ca/~y328yu/classics/novikoff.pdf}
+
+\bibitem{aizerman}
+M. A. Aizerman, \`E. M. Braverman, and L. I. Rozono\`er, Theoretical foundations of the potential function method in pattern recognition learning, \emph{Avtomatika i Telemekhanika} \textbf{25}(6), 917--936 (1964).
+\url{https://www.mathnet.ru/eng/at11677}
+
+\bibitem{efron}
+B. Efron, \emph{The Perceptron Correction Procedure in Nonseparable Situations}. Rome Air Development Center, Technical Documentary Report RADC-TDR-63-533, 1964. Registro bibliográfico na entrevista do autor.
+\url{https://utstat.toronto.edu/reid/sta2212s/2021/Efron-ISR-interview.pdf#page=26}
+
+\bibitem{block}
+H. D. Block and S. A. Levin, On the boundedness of an iterative procedure for solving a system of linear inequalities, \emph{Proceedings of the American Mathematical Society} \textbf{26}(2), 229--235 (1970).
+\url{https://doi.org/10.1090/S0002-9939-1970-0265383-5}
+
+\bibitem{minsky}
+M. L. Minsky and S. A. Papert, \emph{Perceptrons: An Introduction to Computational Geometry}. MIT Press, 1969.
+\url{https://mitpress.mit.edu/9780262130431/perceptrons/}
+
+\bibitem{krauth}
+W. Krauth and M. M\'ezard, Learning algorithms with optimal stability in neural networks, \emph{Journal of Physics A: Mathematical and General} \textbf{20}(11), L745--L752 (1987).
+\url{https://doi.org/10.1088/0305-4470/20/11/013}
+
+\bibitem{cortes}
+C. Cortes and V. Vapnik, Support-vector networks, \emph{Machine Learning} \textbf{20}, 273--297 (1995).
+\url{https://doi.org/10.1007/BF00994018}
+
+\bibitem{albert}
+A. Albert and J. A. Anderson, On the existence of maximum likelihood estimates in logistic regression models, \emph{Biometrika} \textbf{71}(1), 1--10 (1984).
+\url{https://doi.org/10.1093/biomet/71.1.1}
+
+\bibitem{paula}
+G. A. Paula, \emph{Modelos de Regressão e Aplicações}. Instituto de Matemática e Estatística, Universidade de São Paulo, 2026.
+\url{https://users.ime.usp.br/~giapaula/texto_2026.pdf}
+
+\bibitem{soudry}
+D. Soudry, E. Hoffer, M. S. Nacson, S. Gunasekar, and N. Srebro, The implicit bias of gradient descent on separable data, \emph{Journal of Machine Learning Research} \textbf{19}(70), 1--57 (2018).
+\url{https://www.jmlr.org/papers/v19/18-188.html}
+
+\bibitem{tashman}
+L. J. Tashman, Out-of-sample tests of forecasting accuracy: An analysis and review, \emph{International Journal of Forecasting} \textbf{16}(4), 437--450 (2000).
+\url{https://doi.org/10.1016/S0169-2070(00)00065-0}
+
+\bibitem{saito}
+T. Saito and M. Rehmsmeier, The precision-recall plot is more informative than the ROC plot when evaluating binary classifiers on imbalanced datasets, \emph{PLOS ONE} \textbf{10}(3), e0118432 (2015).
+\url{https://doi.org/10.1371/journal.pone.0118432}
+
+\bibitem{gneiting}
+T. Gneiting and A. E. Raftery, Strictly proper scoring rules, prediction, and estimation, \emph{Journal of the American Statistical Association} \textbf{102}(477), 359--378 (2007).
+\url{https://doi.org/10.1198/016214506000001437}
+
+\bibitem{athey}
+S. Athey and G. W. Imbens, Recursive partitioning for heterogeneous causal effects, \emph{Proceedings of the National Academy of Sciences} \textbf{113}(27), 7353--7360 (2016).
+\url{https://doi.org/10.1073/pnas.1510489113}
+
+\bibitem{vaswani}
+A. Vaswani et al., Attention is all you need, \emph{Advances in Neural Information Processing Systems} \textbf{30}, 5998--6008 (2017).
+\url{https://proceedings.neurips.cc/paper/2017/hash/3f5ee243547dee91fbd053c1c4a845aa-Abstract.html}
+
+\bibitem{brown-gpt}
+T. B. Brown et al., Language models are few-shot learners, \emph{Advances in Neural Information Processing Systems} \textbf{33}, 1877--1901 (2020).
+\url{https://proceedings.neurips.cc/paper/2020/hash/1457c0d6bfcb4967418bfb8ac142f64a-Abstract.html}
+
+\bibitem{bert}
+J. Devlin, M.-W. Chang, K. Lee, and K. Toutanova, BERT: Pre-training of deep bidirectional transformers for language understanding, em \emph{Proceedings of the 2019 Conference of the North American Chapter of the Association for Computational Linguistics: Human Language Technologies}, vol. 1, pp. 4171--4186. Association for Computational Linguistics, Minneapolis, 2019.
+\url{https://doi.org/10.18653/v1/N19-1423}
+
+\bibitem{grinsztajn}
+L. Grinsztajn, E. Oyallon, and G. Varoquaux, Why do tree-based models still outperform deep learning on typical tabular data?, \emph{Advances in Neural Information Processing Systems} \textbf{35}, 507--520 (2022).
+\url{https://papers.nips.cc/paper_files/paper/2022/hash/0378c7692da36807bdec87ab043cdadc-Abstract.html}
+
+\bibitem{hollmann}
+N. Hollmann et al., Accurate predictions on small data with a tabular foundation model, \emph{Nature} \textbf{637}, 319--326 (2025).
+\url{https://doi.org/10.1038/s41586-024-08328-6}
+
+\bibitem{tabarena}
+N. Erickson, L. Purucker, A. Tschalzev, D. Holzm\"uller, P. M. Desai, D. Salinas, and F. Hutter, TabArena: A living benchmark for machine learning on tabular data, \emph{Advances in Neural Information Processing Systems} \textbf{38}, Datasets and Benchmarks Track (2025).
+\url{https://doi.org/10.52202/085713-0519}
+
+\bibitem{brynjolfsson}
+E. Brynjolfsson, D. Li, and L. R. Raymond, Generative AI at work, \emph{Quarterly Journal of Economics} \textbf{140}(2), 889--942 (2025).
+\url{https://doi.org/10.1093/qje/qjae044}
+
+\bibitem{m4cxr}
+R. W. Lee, K. H. Lee, J. S. Yun, M. S. Kim, and H. S. Choi, Comparative analysis of M4CXR, an LLM-based chest X-ray report generation model, and ChatGPT in radiological interpretation, \emph{Journal of Clinical Medicine} \textbf{13}(23), 7057 (2024).
+\url{https://doi.org/10.3390/jcm13237057}
+
+\bibitem{masai}
+V. Hernstr\"om et al., Screening performance and characteristics of breast cancer detected in the Mammography Screening with Artificial Intelligence trial (MASAI), \emph{Lancet Digital Health} \textbf{7}(3), e175--e183 (2025).
+\url{https://doi.org/10.1016/S2589-7500(24)00267-X}
+
+\bibitem{masai-primary}
+J. Gommers et al., Interval cancer, sensitivity, and specificity comparing AI-supported mammography screening with standard double reading without AI in the MASAI study, \emph{The Lancet} \textbf{407}(10527), 505--514 (2026).
+\url{https://doi.org/10.1016/S0140-6736(25)02464-X}
+
+\bibitem{goh}
+E. Goh et al., Large language model influence on diagnostic reasoning: A randomized clinical trial, \emph{JAMA Network Open} \textbf{7}(10), e2440969 (2024).
+\url{https://doi.org/10.1001/jamanetworkopen.2024.40969}
+
+\bibitem{agar}
+J. Agar, What is science for? The Lighthill report on artificial intelligence reinterpreted, \emph{British Journal for the History of Science} \textbf{53}(3), 289--310 (2020).
+\url{https://doi.org/10.1017/S0007087420000230}
+
+\bibitem{venture-monitor}
+PitchBook and National Venture Capital Association, \emph{Q3 2026 PitchBook-NVCA Venture Monitor}. 8 de outubro de 2026.
+\url{https://pitchbook.com/news/reports/q3-2026-pitchbook-nvca-venture-monitor}
+
+\end{thebibliography}
+\end{document}
+
