@@ -11,7 +11,6 @@ A versão em português adapta integralmente a nota originalmente publicada em i
 | [figures/](figures/) | Cinco figuras com legendas e rótulos em português |
 | [gerar_figuras.py](gerar_figuras.py) | Código para reproduzir as figuras |
 | [requirements.txt](requirements.txt) | Dependências para reproduzir as figuras |
-| [perceptrons_e_regressao_logistica_source.zip](perceptrons_e_regressao_logistica_source.zip) | Fonte LaTeX, figuras e código de geração |
 
 ## Reprodução
 
