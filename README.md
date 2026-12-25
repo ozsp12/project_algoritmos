@@ -6,6 +6,7 @@ O Projeto Algoritmos é um experimento dedicado ao estudo da ciência da computa
 
 - [Episódio 1](EP_01/) — inteiro ausente, anagramas, submatrizes e classificação de dados.
 - [Episódio 2](EP02/) — perceptrons, regressão logística e modelagem preditiva.
+- [Episódio 3](EP_03/) — [o perceptron de um único neurônio no plano](EP_03/perceptron.pdf), treinamento supervisionado e o problema XOR.
 
 ## Sobre o autor
 

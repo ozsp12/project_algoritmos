@@ -1,0 +1,179 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,top=24mm,bottom=24mm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,booktabs,tikz,fancyhdr,caption}
+\usetikzlibrary{arrows.meta}
+\definecolor{bluep}{HTML}{005BA1}
+\definecolor{rust}{HTML}{B84406}
+\definecolor{ink}{HTML}{203F56}
+\usepackage[colorlinks,allcolors=ink,pdftitle={O perceptron de um único neurônio no plano},pdfauthor={Osvaldo L. Santos-Pereira}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{ink}Redes neurais\quad /\quad Notas de aula}
+\fancyfoot[C]{\thepage}
+\renewcommand{\footrulewidth}{.4pt}
+\captionsetup{hypcap=false,font=small,labelfont=bf,skip=5pt}
+\captionsetup[table]{position=top}
+\setlength{\parskip}{2pt}\setlength{\parindent}{1.3em}
+\linespread{1.00}\raggedbottom
+\newcommand{\p}{\mathbf p}
+\newcommand{\E}[1]{Eq.~\eqref{#1}}
+\newcommand{\fig}[1]{Figura~\ref{#1}}
+\newcommand{\axes}{
+\draw[step=.5,black!17,thin](-1.5,-1.5) grid (1.5,1.5);
+\draw[->](-1.56,0)--(1.65,0) node[right]{$x$};
+\draw[->](0,-1.55)--(0,1.63) node[above]{$y$};
+\foreach \i in {-1,0,1}{\node[below] at (\i,-1.5){$\i$};\node[left] at (-1.5,\i){$\i$};}}
+\newcommand{\pts}{
+\foreach \x/\y in {-1/1,0/0,1/-1}{\fill[bluep](\x,\y) circle(3pt);}
+\foreach \x/\y in {0/1,1/0}{\fill[rust](\x,\y)++(-3pt,-3pt) rectangle ++(6pt,6pt);}}
+\newcommand{\net}[4]{
+\begin{tikzpicture}[x=1cm,y=1cm,>=Latex]
+\node[circle,draw=ink,thick,minimum size=10mm] (s) at (4,0) {$\sum$};
+\foreach \a/\y/\b in {x/1.13/{#1},y/0/{#2},1/-1.13/{#3}}{
+\node (a) at (0,\y){$\a$};
+\draw[->,thick,ink](a)--node[pos=.4,fill=white,inner sep=2pt]{$\b$}(s);}
+\draw[->,thick,ink](s)--node[above]{$#4$}(8.1,0);
+\draw[ink] (8.1,-.6) rectangle (9.7,.6);
+\node[ink] at (8.9,0) {$n\geq 0$};
+\draw[->,thick,ink](9.7,0)--(12,0) node[right]{$a$};
+\foreach \x/\a in {0/Entradas,4/Soma,8.9/Degrau,12/Saída}{\node[font=\small\sffamily,ink] at (\x,-1.68){\a};}
+\end{tikzpicture}}
+\renewcommand{\abstractname}{Resumo}
+\renewcommand{\tablename}{Tabela}
+\renewcommand{\figurename}{Figura}
+\renewcommand{\refname}{Referências}
+\setlength{\emergencystretch}{2em}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries O perceptron de um único neurônio no plano\par}
+\vspace{4pt}
+{\large Osvaldo L. Santos-Pereira\par}
+{\small Instituto de Física, Universidade Federal do Rio de Janeiro (UFRJ), Brasil\\
+\href{mailto:olsp@if.ufrj.br}{olsp@if.ufrj.br}\quad
+\href{https://orcid.org/0000-0003-2231-517X}{ORCID 0000-0003-2231-517X}}
+\end{center}
+\begin{abstract}
+Um único neurônio pode classificar cinco pontos no plano comparando a soma das coordenadas com um limiar. Obtemos os pesos a partir da geometria, verificamos as previsões e demonstramos por que a reta equidistante das duas classes maximiza a margem.
+\end{abstract}
+\section{Introdução}
+Dados cinco vetores no plano, um único neurônio consegue identificar a classe de cada um apenas pelas coordenadas?\footnote{Esta discussão baseia-se no exercício E4.1 do capítulo 4 da segunda edição de \emph{Neural Network Design}, de Hagan, Demuth, Beale e De Jesús~\cite{hagan}.} A Tabela~\ref{inputs} associa cada entrada $\p_i=(x_i,y_i)$ ao seu rótulo $t_i\in\{0,1\}$.
+\begin{center}
+\captionof{table}{Coordenadas e rótulos dos cinco vetores.}\label{inputs}
+\small\setlength{\tabcolsep}{10pt}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Entrada & $\p_1$ & $\p_2$ & $\p_3$ & $\p_4$ & $\p_5$\\\midrule
+$(x_i,y_i)$ & $(-1,1)$ & $(0,0)$ & $(1,-1)$ & $(1,0)$ & $(0,1)$\\
+$t_i$ & $1$ & $1$ & $1$ & $0$ & $0$\\\bottomrule
+\end{tabular}
+\end{center}
+A \fig{data} mostra a distribuição das duas classes no plano.
+\begin{center}
+\begin{tikzpicture}[scale=1.42,font=\small,>=Latex]
+\axes\pts
+\foreach \x/\y/\i in {-1/1/1,0/1/5,0/0/2,1/0/4,1/-1/3}{
+\node[above=3pt,fill=white,inner sep=1pt] at (\x,\y){$\p_{\i}\,(\x,\y)$};}
+\begin{scope}[xshift=5cm]
+\axes
+\foreach \x/\y/\i/\c in {-1/1/1/bluep,1/-1/3/bluep,1/0/4/rust,0/1/5/rust}{
+\draw[-{Latex[length=3mm]},very thick,\c](0,0)--(\x,\y) node[above right]{$\p_{\i}$};}
+\fill[bluep](0,0) circle(3pt) node[below left,black]{$\p_2$};
+\end{scope}
+\end{tikzpicture}
+\captionof{figure}{Pontos à esquerda e vetores de posição à direita. Os círculos azuis indicam a classe $1$ e os quadrados laranja, a classe $0$. O vetor nulo $\p_2$ se reduz à origem.}\label{data}
+\end{center}
+Com duas entradas, buscamos um classificador $f\colon\mathbb R^2\to\{0,1\}$ que satisfaça
+\begin{equation}\label{goal}
+ f(\p_i)=t_i\in\{0,1\},\qquad i=1,\ldots,5.
+\end{equation}
+A \E{goal} deixa em aberto a classificação de outros pontos. Que saída teremos em $(1/2,0)$?
+\section{Preliminares geométricas}
+O deslocamento $(1,-1)$ leva $\p_1$ a $\p_2$, $\p_2$ a $\p_3$ e $\p_5$ a $\p_4$. Em qualquer ponto $\p=(x,y)$, esse passo preserva a soma $s=x+y$, pois as variações se cancelam,
+\begin{equation}\label{step}
+ (x+1)+(y-1)=x+y.
+\end{equation}
+Pela \E{step}, os círculos têm a mesma soma de $\p_2$, igual a zero, e os quadrados, a de $\p_4$, igual a um. As classes estão sobre as retas paralelas $y=-x$ e $y=1-x$, respectivamente.
+\newpage
+\section{Da reta ao neurônio}
+O neurônio da \fig{network} multiplica $x$ e $y$ pelos pesos reais $w_1$ e $w_2$ e adiciona uma constante real $b$, chamada viés (\emph{bias}). Essa operação produz o escore $n$,
+\begin{equation}\label{score}
+ n=w_1x+w_2y+b.
+\end{equation}
+O neurônio converte o escore da \E{score} em uma previsão binária $a=f(\p)$. Adotamos a função degrau de Hagan et al.~\cite{hagan}, que atribui à classe $1$ os pontos de escore nulo,
+\begin{equation}\label{hard}
+ a=1\ \text{se } n\geq 0,\qquad a=0\ \text{se } n<0.
+\end{equation}
+Na origem, o escore é igual ao viés $b$. Como a origem pertence à classe $1$, a \E{hard} exige $b\geq0$. O ramo de entrada constante da \fig{network} acrescenta o mesmo viés a cada observação.
+\begin{center}
+\net{w_1}{w_2}{b}{n}
+\captionof{figure}{As coordenadas variam com a observação. A entrada fixa contribui com $b\cdot1=b$. O neurônio devolve um quando a condição é satisfeita e zero em caso contrário.}\label{network}
+\end{center}
+Se ao menos um peso é diferente de zero, a fronteira de decisão é a reta onde $n=0$. Pela \E{score}, temos $w_1x+w_2y+b=0$. Para $w_2\ne0$, isolamos $w_2y$ e dividimos por $w_2$, obtendo
+\begin{equation}\label{slope}
+ y=-\frac{w_1}{w_2}x-\frac{b}{w_2}.
+\end{equation}
+Na \E{slope}, o coeficiente angular é $m=-w_1/w_2$ e o linear é $c=-b/w_2$. Se $w_2=0$, a reta é vertical e $x=-b/w_1$. Para obter uma reta paralela às duas retas de inclinação $-1$, escolhemos pesos iguais. A \fig{boundary} mostra a reta intermediária, com $c=1/2$.
+\begin{center}
+\begin{tikzpicture}[scale=1.65,>=Latex,font=\small]
+\fill[bluep!8](-1.5,-1.5)--(1.5,-1.5)--(1.5,-1)--(-1,1.5)--(-1.5,1.5)--cycle;
+\fill[rust!9](-1,1.5)--(1.5,1.5)--(1.5,-1)--cycle;
+\axes
+\draw[bluep,dashed,thick](-1.5,1.5)--(1.5,-1.5);
+\draw[rust,dashed,thick](-.5,1.5)--(1.5,-.5);
+\draw[very thick](-1,1.5)--(1.5,-1);
+\pts
+\node at (-.94,-.82){$a=1$};\node at (.95,1){$a=0$};
+\draw[bluep,dashed,thick](2.3,.65)--(3,.65) node[right,black]{$x+y=0$};
+\draw[very thick](2.3,0)--(3,0) node[right]{$x+y=1/2$};
+\draw[rust,dashed,thick](2.3,-.65)--(3,-.65) node[right,black]{$x+y=1$};
+\end{tikzpicture}
+\captionof{figure}{A reta contínua $x+y=1/2$ é equidistante das duas retas tracejadas. As cores indicam as classes previstas. A fronteira pertence à classe $1$.}\label{boundary}
+\end{center}
+O escore $x+y-1/2$ se anula na reta desejada, mas vale $-1/2$ na origem. Ao inverter o sinal, preservamos a fronteira e atribuímos à origem a classe correta. Assim, obtemos
+\begin{equation}\label{correct}
+ n=\tfrac12-x-y.
+\end{equation}
+Comparando as Eqs.~\eqref{correct} e \eqref{score}, encontramos $w_1=w_2=-1$ e $b=1/2$. O ponto $(1/2,0)$ da introdução tem escore zero e, portanto, pertence à classe $1$ segundo o modelo.
+\newpage
+\section{Verificação das cinco previsões}
+Para cada entrada $\p_i=(x_i,y_i)$, denotamos o escore por $n_i$ e a previsão por $a_i=f(\p_i)$. Substituindo os pesos e o viés da \E{correct} na \E{score}, obtemos
+\begin{equation}\label{test}
+ n_i=(-1)x_i+(-1)y_i+\tfrac12.
+\end{equation}
+Aplicando a \E{hard} a cada escore, obtemos as previsões da Tabela~\ref{checks}.
+\begin{center}
+\captionof{table}{Os escores $n_i$ foram calculados pela \E{test}.}\label{checks}
+\small\renewcommand{\arraystretch}{1.28}
+\setlength{\tabcolsep}{12pt}
+\begin{tabular}{@{}cccc@{}}
+\toprule
+Entrada & Escore $n_i$ & Previsão $a_i$ & Rótulo $t_i$\\\midrule
+$\p_1$&$\phantom{-}0{,}5$&1&1\\
+$\p_2$&$\phantom{-}0{,}5$&1&1\\
+$\p_3$&$\phantom{-}0{,}5$&1&1\\
+$\p_4$&$-0{,}5$&0&0\\
+$\p_5$&$-0{,}5$&0&0\\\bottomrule
+\end{tabular}
+\end{center}
+As cinco previsões da Tabela~\ref{checks} satisfazem a \E{goal}. A reta intermediária é a única solução?
+\section{Por que escolher a reta intermediária?}
+Mantendo os dois pesos iguais a $-1$, variamos o viés. O escore $n=b-s$ vale $b$ para os círculos e $b-1$ para os quadrados. Para acertar todos os rótulos, precisamos de $b\geq0$ e $b-1<0$, ou seja, $0\leq b<1$. Quando $b=0$, os três círculos ficam sobre a fronteira.
+
+A margem geométrica é a distância da reta à observação mais próxima. Para calculá-la, deslocamos um ponto de soma $s$ perpendicularmente à reta $x+y=b$. A direção $(1,1)$ é perpendicular ao passo $(1,-1)$ da \E{step}, pois o produto escalar vale $1-1=0$. Se cada coordenada varia de $h$, temos $s+2h=b$. Pelo teorema de Pitágoras, a distância $d$ é
+\begin{equation}\label{distance}
+ d=\sqrt{h^2+h^2}=\sqrt2\,|h|=\frac{|b-s|}{\sqrt2}.
+\end{equation}
+Para $s=0$ e $s=1$, a \E{distance} fornece $b/\sqrt2$ e $(1-b)/\sqrt2$. Como a soma é fixa, a menor distância atinge o máximo quando ambas são iguais. Isso ocorre em $b=1/2$ e dá margem $1/(2\sqrt2)$.
+
+Outra inclinação poderia aumentar a margem? Seja $\gamma$ a margem de uma reta que separa estritamente as classes. Giramos o plano até a reta ficar horizontal, com os quadrados acima dela. Ambos têm altura de pelo menos $\gamma$ em relação à reta. O ponto médio $\mathbf q$ dos quadrados, originalmente em $(1/2,1/2)$, tem a média dessas alturas. Como $\p_2$ está pelo menos $\gamma$ abaixo da reta, o segmento de $\p_2$ a $\mathbf q$ tem comprimento de pelo menos $2\gamma$. A rotação preserva distâncias, logo
+\begin{equation}\label{bound}
+ 2\gamma\leq\sqrt{(1/2)^2+(1/2)^2}=\frac{1}{\sqrt2}.
+\end{equation}
+A reta escolhida atinge o limite da \E{bound}. Ela maximiza a margem geométrica, critério das máquinas de vetores de suporte de margem rígida~\cite{svm}.
+\begingroup\small
+\begin{thebibliography}{9}
+\bibitem{hagan} M. T. Hagan, H. B. Demuth, M. H. Beale e O. De Jes\'us. \emph{Neural Network Design}. 2ª ed., Martin T. Hagan, 2014, cap.~4, exercício E4.1.
+\bibitem{svm} C. Cortes e V. Vapnik. Support-vector networks. \emph{Machine Learning} \textbf{20}, 273--297 (1995). \href{https://doi.org/10.1007/BF00994018}{doi:10.1007/BF00994018}.
+\end{thebibliography}
+\endgroup
+\end{document}

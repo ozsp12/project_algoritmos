@@ -1,0 +1,15 @@
+modelo,i,x,y,rotulo,escore,previsao
+analitico,1,-1,1,1,0.5,1
+analitico,2,0,0,1,0.5,1
+analitico,3,1,-1,1,0.5,1
+analitico,4,1,0,0,-0.5,0
+analitico,5,0,1,0,-0.5,0
+aprendido,1,-1,1,1,0,1
+aprendido,2,0,0,1,0,1
+aprendido,3,1,-1,1,0,1
+aprendido,4,1,0,0,-1,0
+aprendido,5,0,1,0,-1,0
+xor,1,0,0,0,0,1
+xor,2,0,1,1,0,1
+xor,3,1,0,1,-1,0
+xor,4,1,1,0,-1,0
