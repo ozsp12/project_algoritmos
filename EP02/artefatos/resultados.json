@@ -1,0 +1,106 @@
+{
+  "convergencia": {
+    "referencia": {
+      "rho_max": 4.123105625617661,
+      "gamma": 1.0,
+      "limite": 17.0
+    },
+    "perceptron": {
+      "pesos": [
+        6.0,
+        -1.0
+      ],
+      "epocas": 3,
+      "correcoes": 6,
+      "separou": true,
+      "epoca": 3,
+      "correcoes_total": 6,
+      "correcoes_epoca": 0,
+      "norma": 6.082762530298219,
+      "margem_minima": 2.0,
+      "acuracia": 1.0
+    },
+    "logistica_sem_l2": {
+      "pesos": [
+        8.911853659735266,
+        -0.0641915676052209
+      ],
+      "iteracao": 20000,
+      "norma": 8.912084840815222,
+      "margem_minima": 8.655087389314383,
+      "acuracia": 1.0,
+      "perda_media": 9.998817379537689e-05,
+      "objetivo": 9.998817379537689e-05,
+      "norma_gradiente": 9.998652122351746e-05,
+      "cosseno_com_margem_maxima": 0.99997405982056
+    },
+    "logistica_l2": {
+      "pesos": [
+        1.5430641038928778,
+        -0.03203137261419813
+      ],
+      "iteracao": 20000,
+      "norma": 1.5433965263516307,
+      "margem_minima": 1.4149386134360853,
+      "acuracia": 1.0,
+      "perda_media": 0.15602953227604313,
+      "objetivo": 0.27513317415375715,
+      "norma_gradiente": 1.943011294032876e-16
+    },
+    "taxa": 0.5,
+    "iteracoes": 20000,
+    "l2": 0.1
+  },
+  "xor": {
+    "perceptron_sem_interacao": {
+      "pesos": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "iteracoes": 100,
+      "correcoes": 400,
+      "separacao_estrita": false,
+      "acuracia": 0.5
+    },
+    "logistica_sem_interacao": {
+      "pesos": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "iteracoes": 10000,
+      "correcoes": null,
+      "separacao_estrita": false,
+      "acuracia": 0.5,
+      "perda_media": 0.6931471805599453
+    },
+    "perceptron_com_interacao": {
+      "pesos": [
+        -1.0,
+        2.0,
+        2.0,
+        -5.0
+      ],
+      "iteracoes": 12,
+      "correcoes": 29,
+      "separacao_estrita": true,
+      "acuracia": 1.0
+    },
+    "logistica_com_interacao": {
+      "pesos": [
+        -4.908299865035576,
+        10.224961915706155,
+        10.224961915706155,
+        -21.265800253833504
+      ],
+      "iteracoes": 10000,
+      "correcoes": null,
+      "separacao_estrita": true,
+      "acuracia": 1.0,
+      "perda_media": 0.005103205660245925
+    }
+  },
+  "verificacoes": "aprovadas",
+  "numpy": "2.3.5"
+}
